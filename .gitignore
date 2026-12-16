@@ -11,3 +11,5 @@ __pycache__/
 data/raw/
 data/processed/
 .DS_Store
+outputs/backtest_predictions.parquet
+outputs/tga_backtest_paths.csv

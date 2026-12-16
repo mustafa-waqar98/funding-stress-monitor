@@ -14,7 +14,7 @@ from src.forecast import models
 
 
 def run_backtest(design, panel, calendar, target, start="2022-01-01", end=None,
-                 use_gbm=True, refit_freq="QS"):
+                 use_gbm=True, refit_freq="QS", gbm_refit_freq="YS"):
     d = models.prepare(design, target)
     d = d.dropna(subset=["last_y"])
     if end is None:
@@ -25,6 +25,7 @@ def run_backtest(design, panel, calendar, target, start="2022-01-01", end=None,
         refits = refits.insert(0, pd.Timestamp(start))
     panel_y = panel[target]
     out = []
+    gbm = None
     for i, R in enumerate(refits):
         nxt = refits[i + 1] if i + 1 < len(refits) else pd.Timestamp(end) + pd.Timedelta(days=1)
         train = d[(d["target"] < R) & d["y"].notna()]
@@ -35,7 +36,10 @@ def run_backtest(design, panel, calendar, target, start="2022-01-01", end=None,
         preds = {"qr_raw": lin.predict(test)}
         preds["qr"] = models.fit_calibrated(models.QuantileLinear, train).predict(test)
         if use_gbm:
-            preds["gbm"] = models.fit_calibrated(models.QuantileGBM, train).predict(test)
+            # GBM is slow: refit once a year, reuse within the year (still no look-ahead).
+            if i == 0 or R.year != refits[i - 1].year or gbm is None:
+                gbm = models.fit_calibrated(models.QuantileGBM, train)
+            preds["gbm"] = gbm.predict(test)
         for kind in ("last_value", "same_day_last_mo", "last_turn"):
             p_train = models.benchmark_point(train, panel_y, kind, calendar)
             p_test = models.benchmark_point(test, panel_y, kind, calendar)

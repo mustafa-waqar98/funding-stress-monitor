@@ -1,0 +1,13 @@
+regime,turn_type,count,median,mean,max
+Scarce-ish 2018-19,month_end,16,7.7,9.2,30.0
+Scarce-ish 2018-19,quarter_end,5,22.0,20.8,39.5
+Scarce-ish 2018-19,year_end,2,30.5,30.5,59.0
+QE ramp 2020-21,month_end,8,0.2,-0.1,2.0
+QE ramp 2020-21,quarter_end,4,-0.2,-0.9,1.0
+QE ramp 2020-21,year_end,1,-2.0,-2.0,-2.0
+RRP buffer 2021-25,month_end,34,1.0,1.9,9.0
+RRP buffer 2021-25,quarter_end,13,3.0,4.5,16.0
+RRP buffer 2021-25,year_end,4,3.5,5.0,13.0
+RRP drained 2025-26,month_end,12,5.0,7.1,23.0
+RRP drained 2025-26,quarter_end,4,5.0,5.8,10.0
+RRP drained 2025-26,year_end,1,19.5,19.5,19.5

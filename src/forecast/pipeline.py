@@ -78,7 +78,7 @@ def live_forecast(panel, weekly, model_choice=None, train_end=None, extra=None):
             ext.loc[origin, col] = panel.loc[origin, col]
     ext[["rrp_bn", "srf_bn"]] = ext[["rrp_bn", "srf_bn"]].ffill()
     st = features.origin_state(ext, cal, weekly_for_features(weekly))
-    origins_hist = p.index[p.index >= "2018-06-01"]
+    origins_hist = p.index[p.index >= "2018-06-01"][::2]  # every 2nd origin: plenty of rows, half the fit time
     design_hist = features.make_design(st, cal, ext, origins_hist, extra_target_feats=extra)
     design_live = features.make_design(st, cal, ext, [origin], extra_target_feats=extra)
     out = []

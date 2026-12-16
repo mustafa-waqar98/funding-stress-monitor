@@ -33,13 +33,15 @@ LINEAR_FEATURES = [
     "me_x_lastprem_y", "qe_x_lastprem_y",
     "log_rrp", "rrp_x_me", "srf_5d_max",
 ]
+# Tested and rejected (DECISIONS.md D13): adding "res_scarcity", "res_scarcity_x_me"
+# did not improve out-of-sample pinball loss and worsened q95 calibration.
 
 GBM_FEATURES = [
     "last_y", "base_y", "h",
     "T_month_end", "T_quarter_end", "T_year_end", "T_pre_me_1", "T_post_me_1",
     "T_mid_month", "T_corp_tax", "T_indiv_tax", "T_mbs_pay_25", "T_gse_window",
     "T_dow", "T_bdays_to_me", "last_me_prem_y", "last_qe_prem_y",
-    "log_rrp", "srf_5d_max",
+    "log_rrp", "srf_5d_max", "reserves_ratio",
 ]
 
 
@@ -62,6 +64,12 @@ def prepare(design, target):
     d["qe_x_lastprem_y"] = d["T_quarter_end"] * d["last_qe_prem_y"]
     # How much ON RRP cushion there is matters most on turns.
     d["rrp_x_me"] = d["T_month_end"] * d["log_rrp"]
+    # Reserve scarcity: exp(-0.4 * (reserves/bank assets in %)), the shape of the
+    # reserve demand curve (src/demand_curve). Rises steeply as reserves fall.
+    # In training this is the ratio known at the origin; in the live forecast it
+    # is the projected ratio on the target date (see pipeline.live_forecast).
+    d["res_scarcity"] = 100 * np.exp(-0.4 * d["reserves_ratio"])
+    d["res_scarcity_x_me"] = d["T_month_end"] * d["res_scarcity"]
     return d
 
 

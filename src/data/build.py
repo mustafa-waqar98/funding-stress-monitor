@@ -46,7 +46,9 @@ def build_daily(refresh=False):
     panel["iorb"] = panel["iorb"].ffill()
 
     rrp = ny["rrp_operations"]
-    panel["rrp_bn"] = rrp["rrp_accepted_bn"].reindex(panel.index).fillna(0.0)
+    # Days with no operation (Good Friday and other bond-market closures when EFFR is
+    # still published) carry the previous day's balance, not zero.
+    panel["rrp_bn"] = rrp["rrp_accepted_bn"].reindex(panel.index).ffill().fillna(0.0)
     for col in ("rrp_gse_bn", "rrp_mmf_bn", "rrp_counterparties"):
         if col in rrp:
             panel[col] = rrp[col].reindex(panel.index)
