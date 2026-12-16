@@ -26,14 +26,24 @@ The model is a quantile regression on the calendar of each target date (turns, t
 ## What it means for turn pricing and front-end futures
 
 - **Day count is the whole story for futures.** The Dec 31 fixing applies to Dec 31, Jan 1 (holiday), Jan 2 and Jan 3. In **SR1 Dec** it gets 1/31 of the weight: turn cost 0.3bp, fair value 95.908. In **SR1 Jan** it gets 3/31 (Jan 1-3): turn cost **1.4bp**, fair value 95.830. In **SR3 Z6** (16 Dec-17 Mar) it gets 4/91: turn cost **0.7bp**, fair value 95.816. Each 10bp of year-end surprise moves SR1 Jan by about 1bp and SR3 Z6 by about 0.4bp.
-- **GC term across the turn.** Compounding our median path from Dec 29 to Jan 5 gives fair 1-week value of about **IORB+6.5bp (4.215%)**. Using the 75th percentile on every day gives about IORB+12.5bp.
+- **GC term across the turn.** GC should be priced off TGCR, not SOFR. Compounding our median TGCR path from Dec 29 to Jan 5 gives fair 1-week value of about **IORB+2.6bp**. Our turn backtest (below) shows the model's fair value ran low on turns in the drained-RRP regime: by 2.8bp on average since July 2025, and by 9bp at year-end 2025. **The bias-adjusted fair value is about IORB+5.5 to +6.5bp (4.205-4.215%).**
 - **TGCR vs SOFR.** We expect TGCR at only +5bp on the turn. The SOFR−TGCR gap (+5bp) is the cost of dealer balance sheet for cleared and bilateral non-GC trades, and that is where window dressing bites.
 
 ## Trade idea: lend 1-week GC across the turn at IORB+12bp or better
 
-**Trade.** Offer cash in 1-week GC repo starting Dec 29 (maturing Jan 5) at **4.27% or higher (IORB+12bp)**, instead of rolling overnight.
-**Why.** The fair value of the overnight roll is +6.5bp at the median and +12.5bp at the 75th percentile across days. The SRF minimum bid (4.25%, i.e. IORB+10bp) caps how far GC can trade for SRF counterparties. A 4.27% fill beats the median roll by about 5.5bp, or about **$10.7k per $1bn** over 7 days at ACT/360.
-**Risk.** The upper tail: if Dec 31 prints at our 95th percentile (+39bp), the roll averages about +23bp. That would beat the term lend by about 11bp, or $21k per $1bn. The size is small, but so is the edge. Do not chase the trade below IORB+10bp.
+**Trade.** Offer cash in 1-week GC repo from Dec 29 to Jan 5 at **4.27% or higher (IORB+12bp)**, instead of rolling overnight at TGCR. This sits just above the 4.25% SRF minimum bid (IORB+10bp).
+**Why.** The bias-adjusted fair value of the overnight roll is about IORB+6bp, so 4.27% is roughly fair + 6 on a corrected basis, or fair + 9.4 on the model's raw number. A 6bp edge over 7 days is about **$11.7k per $1bn**.
+**Backtest** (65 month-ends since July 2021, `outputs/trade_backtest_summary.csv`). Lending at the model's fair value + X, against the realized overnight TGCR roll:
+
+| X | Hit rate, all turns | Avg edge | Avg $ per $1bn | Hit rate since Jul 2025 (17 turns) | Avg edge since Jul 2025 |
+|---|---|---|---|---|---|
+| 0bp | 29% | −1.4bp | −$2.6k | 35% | −2.8bp |
+| 3bp | 82% | +1.6bp | +$3.3k | 59% | +0.2bp |
+| 6bp | 91% | +4.6bp | +$9.2k | 76% | +3.2bp |
+| 10bp | 97% | +8.6bp | +$17.1k | 88% | +7.2bp |
+
+The honest reading: **at fair value the trade loses**, because the model under-prices turns. **The edge comes from X, not from the model.** A no-model rule (last TGCR fixing + X) does almost as well (X=6: 89% hit, +4.3bp). There are no public historical term GC quotes, so we cannot tell whether a lend at fair + 10 would have been filled. Treat this as a disciplined way to offer term cash at a level that has rarely lost money, not as model alpha.
+**Risk.** The worst historical outcome at X=10 was −2bp (−$3.8k per $1bn). If Dec 31 TGCR prints at our 95th percentile (about +30bp), the roll averages about +18bp, and the 4.27% lend loses about 6bp, or $11.7k per $1bn. Do not chase it below IORB+10bp.
 
 ## What would make us wrong
 
