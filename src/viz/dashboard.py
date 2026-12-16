@@ -38,7 +38,7 @@ def _wrap(text, width=125):
     return "<br>".join(lines)
 
 
-def _layout(fig, title, subtitle, height=420):
+def _layout(fig, title, subtitle, height=420, extra_top=0):
     subtitle = _wrap(subtitle)
     n_lines = subtitle.count("<br>") + 1
     title = _wrap(title, 105).replace("<br>", "</b><br><b>")
@@ -48,7 +48,7 @@ def _layout(fig, title, subtitle, height=420):
                "x": 0, "xanchor": "left", "font": {"size": 17, "color": DARK}},
         font={"family": FONT, "size": 12, "color": DARK},
         plot_bgcolor="white", paper_bgcolor="white", height=height,
-        margin={"l": 60, "r": 30, "t": 70 + 18 * n_lines, "b": 50},
+        margin={"l": 60, "r": 30, "t": 70 + 18 * n_lines + extra_top, "b": 50},
         hovermode="x unified",
         legend={"orientation": "h", "y": -0.15, "x": 0, "font": {"color": MID}},
     )
@@ -75,7 +75,7 @@ def chart_plumbing(panel):
              f"now comes straight out of reserves")
     sub = ("2022-24: the TGA rebuild and QT were absorbed by money funds leaving the ON RRP. "
            f"Since mid-2025 that cushion is empty and reserves (${last['reserves_est_bn']:,.0f}bn) take the hit.")
-    _layout(fig, title, sub, height=640)
+    _layout(fig, title, sub, height=680, extra_top=30)
     fig.update_layout(showlegend=False, hovermode="x")
     return fig
 
@@ -182,7 +182,7 @@ def chart_calendar(liq, cal, summary):
     sub = ("Announced auctions are exact; later ones are rolled forward on their usual cadence, with bills sized to fund "
            "the projected deficit. Maturities from the MSPD net of Fed SOMA holdings. Taxes and spending from a "
            "calendar regression on the Daily Treasury Statement.")
-    _layout(fig, title, sub, height=640)
+    _layout(fig, title, sub, height=700, extra_top=30)
     return fig
 
 
