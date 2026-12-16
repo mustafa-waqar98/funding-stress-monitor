@@ -12,11 +12,11 @@ All numbers come from `outputs/` (run of 2026-12-15, data through the 14 Dec SOF
   | 99th-percentile print | 0.945 | 1.321 | -28% |
   | TGCR-IORB | 0.588 | 0.731 | -20% |
 
-  Calibration for SOFR-IORB: 1.9% of outcomes above the q99 forecast, 1.8% below the q01, 6.8% above the q95.
+  Calibration for SOFR-IORB: 1.9% of outcomes above the q99 forecast, 1.8% below the q01, 6.8% above the q95. The extreme tails are still about twice too thin, and the naive rules are better calibrated at q99 (0.9%) even though they lose on pinball. For TGCR, 3.1% fell below the q01.
 - **The TGA projection beats no-change at 5-40 business days.** MAE $58bn vs $71bn at 5 days, $65bn vs $85bn at 10, $108bn vs $112bn at 20, $118bn vs $129bn at 40. At 60 days it ties ($152bn vs $149bn). 43 monthly origins, 2023-26.
-- **Reserve demand curve.** On the EFFR-IORB curve, reserves (11.4% of bank assets) sit about 0.7pp, or $170bn, past the steep point (12.0%). The local slope is -1.3bp per pp. The NY Fed's real-time estimate is -0.33bp per pp (16 Nov 2026), negative since April 2026.
+- **Reserve demand curve.** On the EFFR-IORB curve, reserves (11.4% of bank assets, weekly H.4.1) sit about 0.65pp, or $170bn, past the steep point (12.0%). With the steepness threshold at −0.5 or −2bp per pp instead of −1, the distance is $588bn past or $245bn short; with a time drift it is $409bn past. The local slope is -1.3bp per pp. The NY Fed's real-time estimate is -0.33bp per pp (16 Nov 2026), negative since April 2026.
 - **Turn premia by regime** (SOFR-IORB on the turn minus the pre-turn median). Median month-end premium: +7.7bp in 2018-19; +1bp in the ON RRP buffer years (2021-25); +5bp since July 2025. Year-end 2025: +19.5bp (print +22bp).
-- **Year-end 2026 forecast:** median +10.5bp, IQR +3.3 to +18.4bp, 90% band -2.7 to +38.7bp. The 99th-percentile print has a median of +23.5bp. Turn cost: 0.3bp in SR1 Dec, 1.4bp in SR1 Jan, 0.7bp in SR3 Z6.
+- **Year-end 2026 forecast:** median +10.5bp, IQR +3.3 to +18.4bp, 90% band -2.7 to +38.7bp. The 99th-percentile print has a median of +23.5bp. Year-end turn cost: 0.3bp in SR1 Dec, 0.9bp in SR1 Jan, 0.4bp in SR3 Z6. Including the other month-ends in each window (Jan 29, Feb 26): 0.3, 1.4 and 0.7bp. `summary.json` reports the all-turns figure.
 
 ## Turn trade backtest (lend 1-week GC across each turn at model fair + X)
 65 month-ends since July 2021. The forecast is made at the close of the business day before the trade, with the model refit using only earlier data. The comparison is against the realized overnight TGCR roll, measured as a spread to IORB.
@@ -42,5 +42,5 @@ All numbers come from `outputs/` (run of 2026-12-15, data through the 14 Dec SOF
 ## Limitations
 See the README. The key ones: policy rates are held constant; the RMP pace comes from news reports; the live tail specification is not separately backtested; there are few year-ends to learn from; the demand curve is an in-sample fit on public weekly data; GDP and bank assets are latest-vintage data.
 
-## Not done (scope cut by the user at 19:17)
-LEARNING.md, the clean-clone rerun and a written skeptical self-review were not completed. Stretch goals were dropped: OFR data, rich/cheap against market prices, Q1 2027 notes.
+## Not done
+A clean-clone rerun. Stretch goals were dropped: OFR data, rich/cheap against market prices, Q1 2027 notes. LEARNING.md and a skeptical review (REVIEW.md) were added afterwards.

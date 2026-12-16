@@ -96,14 +96,14 @@ Q4.3 Why were the forecast tails estimated only on post-July-2021 data?
 - **BGCR**: TGCR plus GCF (cleared) repo.
 - **SOFR**: BGCR plus cleared bilateral repo (FICC DVP), so it includes dealers' more specialized trades. It is usually at or above TGCR.
 - **EFFR**: unsecured fed funds, now a thin market (mostly Home Loan Banks lending to foreign banks).
-- Each rate is a **volume-weighted median**, published with the 1st, 25th, 75th and 99th percentiles of volume. The 99th percentile shows the most expensive 1% of trades: the stressed borrowers.
+- Each rate is a **volume-weighted median**, published with the 1st, 25th, 75th and 99th percentiles of the volume-weighted rate distribution. The 99th percentile shows the most expensive 1% of trades: the stressed borrowers.
 - **Timing:** the rate for day t is published at 8:00 ET on t+1 (EFFR at 9:00). SOFR can be revised that morning if an error is above 1bp. So at the close of day t, day t's fixing is **not known yet**.
 
 Q5.1 Which rate includes cleared bilateral (DVP) repo?
  a) TGCR  b) BGCR  c) SOFR  d) EFFR
 Q5.2 At 5pm on Dec 31, which SOFR fixing is the latest one known?
  a) Dec 31  b) Dec 30  c) Jan 4  d) Dec 29
-Q5.3 The 99th percentile of SOFR volume is useful because it:
+Q5.3 The 99th percentile of the SOFR rate distribution is useful because it:
  a) is the official rate  b) shows the price paid by the most stretched borrowers  c) never moves  d) equals the SRF rate
 
 ---
