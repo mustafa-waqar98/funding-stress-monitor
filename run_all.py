@@ -32,6 +32,30 @@ def log(msg, t0=[time.time()]):
     print(f"[{time.time() - t0[0]:6.0f}s] {msg}", flush=True)
 
 
+SRF_START = "2021-07-29"   # the Standing Repo Facility starts; IORB replaces IOER
+TAIL_COLS = ["q01", "q05", "q95", "q99"]
+
+
+def combine_centre_tails(fc_full, fc_srf):
+    """Centre (25th-75th) from the full-sample model, tails from the SRF-era model.
+
+    The full-sample model learns year-end tails from Dec 2018 (+385bp at the 99th
+    percentile of volume), before the Fed had a standing repo backstop; it put the
+    95th percentile of the Dec 31 2026 p99 print at +379bp. Since the SRF (July
+    2021) the highest p99 print has been +55bp. Tails are therefore estimated on
+    the SRF era only; the centre keeps the longer sample (the medians of the two
+    models differ by under 2bp at year-end).
+    """
+    key = ["target_name", "target"]
+    out = fc_full.copy()
+    srf = fc_srf.set_index(key)[TAIL_COLS]
+    out = out.set_index(key)
+    out.loc[srf.index.intersection(out.index), TAIL_COLS] = srf
+    qcols = ["q01", "q05", "q25", "q50", "q75", "q95", "q99"]
+    out[qcols] = np.sort(out[qcols].values, axis=1)
+    return out.reset_index()
+
+
 def liquidity_projection(panel, weekly, cal):
     """Settlement calendar, TGA path and reserves paths for the next 60 business days."""
     p = panel[panel["sofr_rate"].notna()]
@@ -202,8 +226,12 @@ def main():
     by_h.to_csv(OUTPUTS / "backtest_scores_by_horizon.csv", index=False)
     by_turn.to_csv(OUTPUTS / "backtest_scores_by_turn.csv", index=False)
 
-    log("live forecast")
-    fc, origin = pipeline.live_forecast(panel, weekly)
+    log("live forecast (full-sample centre, SRF-era tails; DECISIONS.md D15)")
+    fc_full, origin = pipeline.live_forecast(panel, weekly)
+    fc_srf, _ = pipeline.live_forecast(panel, weekly, train_start=SRF_START)
+    fc = combine_centre_tails(fc_full, fc_srf)
+    fc_full.to_csv(OUTPUTS / "forecast_full_sample.csv", index=False)
+    fc_srf.to_csv(OUTPUTS / "forecast_srf_era.csv", index=False)
     fc.to_csv(OUTPUTS / "forecast.csv", index=False)
 
     log("turn premia and year-end")
