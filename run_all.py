@@ -241,6 +241,11 @@ def main():
     premia.regime_summary(prem, "prem_sofr_p99_iorb").to_csv(OUTPUTS / "turn_premia_p99_by_regime.csv", index=False)
     ye = year_end_table(fc, cal)
     ye.to_csv(OUTPUTS / "year_end_forecast.csv")
+    log("turn trade backtest (lend 1-week GC across each turn)")
+    from src.turns import trade_backtest
+    trades = trade_backtest.run(panel, weekly)
+    trades.to_csv(OUTPUTS / "trade_backtest.csv", index=False)
+    trade_backtest.summarize(trades).to_csv(OUTPUTS / "trade_backtest_summary.csv", index=False)
     iorb_now = float(panel["iorb"].dropna().iloc[-1])
     fut = futures_implications(fc, p, cal, iorb_now)
 
