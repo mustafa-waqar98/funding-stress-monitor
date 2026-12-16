@@ -1,0 +1,13 @@
+.env
+substack/
+PROMPT.md
+*.wav
+*.mp3
+*.aiff
+*.flac
+__pycache__/
+*.pyc
+.pytest_cache/
+data/raw/
+data/processed/
+.DS_Store
