@@ -43,7 +43,7 @@ The model is a quantile regression on the calendar of each target date (turns, t
 | 10bp | 97% | +8.6bp | +$17.1k | 88% | +7.2bp |
 
 The honest reading: **at fair value the trade loses**, because the model under-prices turns. **The edge comes from X, not from the model.** A no-model rule (last TGCR fixing + X) does almost as well (X=6: 89% hit, +4.3bp). There are no public historical term GC quotes, so we cannot tell whether a lend at fair + 10 would have been filled. Treat this as a disciplined way to offer term cash at a level that has rarely lost money, not as model alpha.
-**Risk.** The worst historical outcome at X=10 was −2bp (−$3.8k per $1bn). If Dec 31 TGCR prints at our 95th percentile (about +30bp), the roll averages about +18bp, and the 4.27% lend loses about 6bp, or $11.7k per $1bn. Do not chase it below IORB+10bp.
+**Risk.** The worst historical outcome at X=10 was −2bp (−$3.8k per $1bn). If Dec 31 TGCR prints at our 95th percentile (+30bp) and the other days print at the median, the roll averages about +17bp, and the 4.27% lend loses about 5bp, or $9.7k per $1bn. Do not chase it below IORB+10bp.
 
 ## What would make us wrong
 
