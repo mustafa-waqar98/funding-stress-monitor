@@ -9,9 +9,10 @@ Done:
 - Dashboard (outputs/dashboard.html + screenshots), DESK_NOTE.md, README.md, LICENSE, CI, 27 tests.
 - Substack draft in substack/ (gitignored, never committed).
 
-Not done (user cut scope at 19:17: no stretch goals): LEARNING.md, RESULTS.md, RESUME.md, clean-clone rerun and skeptical self-review.
+Also done: RESULTS.md, RESUME.md.
+Not done (user cut scope at 19:17: no stretch goals): LEARNING.md, clean-clone rerun, skeptical self-review (REVIEW.md).
 
-Next, in order: RESULTS.md, RESUME.md, LEARNING.md, a clean-clone rerun (`git clone ... && python3 run_all.py`), REVIEW.md.
+Next, in order: LEARNING.md, a clean-clone rerun (`git clone ... && python3 run_all.py`), REVIEW.md.
 
 Resume commands (repo root):
 - `python3 run_all.py --skip-backtest`  (~6 min, refreshes forecast + dashboard from cached data)
