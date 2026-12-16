@@ -32,10 +32,10 @@ def run_backtest(design, panel, calendar, target, start="2022-01-01", end=None,
         if test.empty or len(train) < 500:
             continue
         lin = models.QuantileLinear().fit(train)
-        preds = {"qr": lin.predict(test)}
+        preds = {"qr_raw": lin.predict(test)}
+        preds["qr"] = models.fit_calibrated(models.QuantileLinear, train).predict(test)
         if use_gbm:
-            gbm = models.QuantileGBM().fit(train)
-            preds["gbm"] = gbm.predict(test)
+            preds["gbm"] = models.fit_calibrated(models.QuantileGBM, train).predict(test)
         for kind in ("last_value", "same_day_last_mo", "last_turn"):
             p_train = models.benchmark_point(train, panel_y, kind, calendar)
             p_test = models.benchmark_point(test, panel_y, kind, calendar)

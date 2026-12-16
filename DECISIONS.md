@@ -25,3 +25,15 @@ Each entry: the decision, then the reason. Newest at the bottom.
 **D7. Business days.** History uses the days SOFR was actually published. Future days are weekdays minus US federal holidays and Good Friday (SIFMA usually recommends a full close). A test checks this rule against the 2018-2026 SOFR publication dates.
 
 **D8. Units.** Spreads are in basis points. Balances are in $bn. Rates are in percent. Day count is ACT/360 for SOFR, EFFR and repo.
+
+## Scope change (user, 2026-12-15 19:17)
+
+**D9. Reduced scope.** Usage is tight: medium effort, at most 2 subagents, no stretch goals. Priority: v1 committed, dashboard, DESK_NOTE (year-end call), Substack draft, README; then LEARNING, RESULTS, RESUME if budget allows.
+
+## Modelling
+
+**D10. Reserves projection assumptions.** ON RRP stays at its latest level (about $0.3bn, so no buffer left). Foreign official RRP and other liabilities stay flat. Currency grows at its trailing 52-week pace. RMPs add $10bn/month (D5).
+
+**D11. Treasury settlement projection.** Announced auctions are used exactly. Beyond the announced window, regular series are rolled forward on their usual cadence and size. On top of that, a financing rule applies: on each projected bill settlement day, net bill issuance absorbs the projected deficit since the previous bill day. Reason: holding bill sizes fixed under-projected the TGA by $245bn at 40 business days in the 2023-26 backtest (bias). With the rule, the bias is -$35bn and the MAE beats no-change at 5-40 days. Maturities use the MSPD (outstanding by CUSIP, net of buybacks) minus the NY Fed SOMA holdings as of the origin. Bills are converted to cash using the latest 13-week discount rate.
+
+**D12. Steepness threshold.** The demand curve is called "steep" where the slope is below -1bp per percentage point of reserves/bank assets. That is about $260bn of reserves per bp at today's bank assets. It is a judgment call, and the results show the distance at -0.5 and -2 as well.

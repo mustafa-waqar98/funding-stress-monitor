@@ -87,9 +87,60 @@ class QuantileLinear:
     def predict(self, d):
         X = sm.add_constant(d[self.features].astype(float), has_constant="add")
         out = pd.DataFrame({q: X.values @ self.params[q].values for q in self.quantiles}, index=d.index)
+        out = _widen(out, d, getattr(self, "err_q", None))
         # Quantile crossing: sort each row so q01 <= q05 <= ... <= q99.
         out[:] = np.sort(out.values, axis=1)
         return out
+
+
+def fit_calibrated(model_cls, train, cal_months=12):
+    """Widen the tails using pseudo-out-of-sample errors (only ever widens).
+
+    1. Fit on training rows whose target is more than `cal_months` before the
+       last training target, and predict the held-out last `cal_months`.
+    2. Take the median-forecast errors there, centre them (subtract their
+       median, so a level bias in the held-out year is not carried over), and
+       compute their quantiles separately for turn and non-turn target dates.
+    3. Refit on all rows. At prediction time each quantile is the wider of the
+       model's own quantile and (model median + centred error quantile).
+    Why: linear quantile regression fitted in-sample gave bands that were too
+    narrow out of sample (4.6% of outcomes above the q99 in the first backtest).
+    A plain conformal shift was tried first and made things worse (it carried
+    the held-out year's bias into the refit model); see RESULTS.md.
+    """
+    cut = train["target"].max() - pd.DateOffset(months=cal_months)
+    fit_part = train[train["target"] <= cut]
+    cal_part = train[(train["target"] > cut) & (train["origin"] > cut)]
+    model = model_cls().fit(train)
+    model.err_q = None
+    if len(fit_part) > 500 and len(cal_part) > 200:
+        m0 = model_cls().fit(fit_part)
+        cp = cal_part.dropna(subset=m0.features)
+        e = cp["y"].values - m0.predict(cp)[0.5].values
+        e = e - np.median(e)
+        turn = cp["T_month_end"].values == 1
+        tab = {}
+        for flag in (False, True):
+            ee = e[turn == flag]
+            if len(ee) < 20:
+                ee = e
+            tab[flag] = {q: float(np.quantile(ee, q)) for q in model.quantiles}
+        model.err_q = tab
+    return model
+
+
+def _widen(out, d, err_q):
+    """Apply the error-quantile widening from fit_calibrated."""
+    if not err_q:
+        return out
+    turn = d["T_month_end"].values == 1
+    med = out[0.5].values
+    for q in out.columns:
+        if q == 0.5:
+            continue
+        alt = med + np.where(turn, err_q[True][q], err_q[False][q])
+        out[q] = np.minimum(out[q].values, alt) if q < 0.5 else np.maximum(out[q].values, alt)
+    return out
 
 
 class QuantileGBM:
@@ -113,6 +164,7 @@ class QuantileGBM:
     def predict(self, d):
         out = pd.DataFrame({q: self.models[q].predict(d[self.features].astype(float))
                             for q in self.quantiles}, index=d.index)
+        out = _widen(out, d, getattr(self, "err_q", None))
         out[:] = np.sort(out.values, axis=1)
         return out
 
@@ -139,16 +191,19 @@ def benchmark_point(d, panel_y, kind, calendar):
         return pd.Series(out, index=d.index)
     if kind == "last_turn":
         out = last.copy()
-        me = calendar.index[calendar["month_end"] == 1]
-        qe = calendar.index[calendar["quarter_end"] == 1]
-        for i, (o, t) in enumerate(zip(d["origin"], d["target"])):
-            if calendar.at[t, "month_end"] != 1:
+        is_me = calendar["month_end"].reindex(d["target"]).values == 1
+        is_qe = calendar["quarter_end"].reindex(d["target"]).values == 1
+        origins = d["origin"].values
+        for flag, pool_col in ((is_me & ~is_qe, "month_end"), (is_qe, "quarter_end")):
+            pool = calendar.index[calendar[pool_col] == 1]
+            pool = pool[pool.isin(known.index)]
+            if len(pool) == 0:
                 continue
-            pool = qe if calendar.at[t, "quarter_end"] == 1 else me
-            prior = pool[pool < o]  # turn fixing T published at T+1 <= origin
-            prior = [p for p in prior if p in known.index]
-            if prior:
-                out[i] = known.loc[prior[-1]]
+            # last turn strictly before the origin (its fixing was published by then)
+            pos = pool.searchsorted(origins, side="left") - 1
+            vals = np.where(pos >= 0, known.reindex(pool[np.clip(pos, 0, None)]).values, np.nan)
+            use = flag & ~np.isnan(vals)
+            out[use] = vals[use]
         return pd.Series(out, index=d.index)
     raise ValueError(kind)
 

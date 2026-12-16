@@ -87,8 +87,8 @@ def live_forecast(panel, weekly, model_choice=None, train_end=None, extra=None):
         train = train[train["y"].notna() & train["last_y"].notna()]
         live = models.prepare(design_live, tgt)
         choice = (model_choice or {}).get(tgt, "qr")
-        model = models.QuantileGBM() if choice == "gbm" else models.QuantileLinear()
-        model.fit(train)
+        cls = models.QuantileGBM if choice == "gbm" else models.QuantileLinear
+        model = models.fit_calibrated(cls, train)
         q = model.predict(live)
         q.columns = [f"q{int(round(c * 100)):02d}" for c in q.columns]
         q["target"] = live["target"].values
