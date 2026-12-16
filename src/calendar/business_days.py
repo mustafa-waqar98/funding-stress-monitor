@@ -5,10 +5,13 @@ market is open (SIFMA's recommendation). That is weekdays minus US federal
 holidays and Good Friday. Two details matter:
 
 - A holiday on a Sunday is observed on the Monday.
-- A holiday on a Saturday is NOT moved to the Friday for the bond market and
-  the Fed (for example Friday 2021-12-31 was a normal business day). That is
-  different from pandas' USFederalHolidayCalendar, which moves it to Friday,
-  so we build our own list.
+- A holiday on a Saturday: SIFMA closes the bond market on the Friday before for
+  Independence Day, Christmas and Juneteenth (2020-07-03, 2021-12-24,
+  2026-07-03 had no SOFR), but NOT for New Year's Day or Veterans Day (Friday
+  2021-12-31 and 2023-11-10 were normal business days). pandas'
+  USFederalHolidayCalendar always moves to Friday, so we build our own list.
+  This rule reproduces every SOFR publication date from 2018-04 to 2026-12
+  except the one-off closure for President Bush's funeral (2018-12-05).
 - Good Friday: SIFMA usually recommends a full close. In some years when it
   coincided with the monthly jobs report it recommended an early close
   instead, and SOFR was published. For history we use the dates SOFR was
@@ -50,19 +53,20 @@ def _easter(year):
     return dt.date(year, month, day)
 
 
-def _observed(day):
-    """Sunday holidays move to Monday. Saturday holidays are not observed."""
+def _observed(day, saturday_to_friday=True):
+    """Sunday holidays move to Monday. Saturday holidays move to Friday only
+    when saturday_to_friday is True (see the module docstring)."""
     if day.weekday() == 6:
         return day + dt.timedelta(days=1)
     if day.weekday() == 5:
-        return None
+        return day - dt.timedelta(days=1) if saturday_to_friday else None
     return day
 
 
 def holidays(year):
     """Bond market / Federal Reserve holidays for one year, as a set of dates."""
     days = [
-        _observed(dt.date(year, 1, 1)),             # New Year's Day
+        _observed(dt.date(year, 1, 1), False),      # New Year's Day
         _nth_weekday(year, 1, 0, 3),                # Martin Luther King Jr. Day
         _nth_weekday(year, 2, 0, 3),                # Presidents Day
         _easter(year) - dt.timedelta(days=2),       # Good Friday (SIFMA)
@@ -70,7 +74,7 @@ def holidays(year):
         _observed(dt.date(year, 7, 4)),             # Independence Day
         _nth_weekday(year, 9, 0, 1),                # Labor Day
         _nth_weekday(year, 10, 0, 2),               # Columbus Day
-        _observed(dt.date(year, 11, 11)),           # Veterans Day
+        _observed(dt.date(year, 11, 11), False),    # Veterans Day
         _nth_weekday(year, 11, 3, 4),               # Thanksgiving
         _observed(dt.date(year, 12, 25)),           # Christmas
     ]

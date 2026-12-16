@@ -29,9 +29,13 @@ def fred_api_key():
     Returns None if no key is found, in which case callers fall back to FRED's
     keyless CSV download. The key is never printed or logged.
     """
-    key = os.environ.get("FRED_API_KEY")
-    if key:
-        return key.strip()
+    def looks_valid(k):
+        # FRED keys are 32 lowercase letters and digits
+        return bool(k) and len(k) == 32 and k.isalnum() and k == k.lower()
+
+    key = (os.environ.get("FRED_API_KEY") or "").strip()
+    if looks_valid(key):
+        return key
     env_file = ROOT / ".env"
     if not env_file.exists():
         return None
@@ -42,8 +46,9 @@ def fred_api_key():
         if "=" in line:
             name, value = line.split("=", 1)
             if name.strip() == "FRED_API_KEY":
-                return value.strip().strip("\"'") or None
-        elif len(line) == 32 and line.isalnum():
+                value = value.strip().strip("\"'")
+                return value if looks_valid(value) else None
+        elif looks_valid(line):
             # Bare key with no variable name.
             return line
     return None
