@@ -37,10 +37,10 @@ All numbers come from `outputs/` (run of 2026-12-15, data through the 14 Dec SOF
 4. **The reserve-scarcity feature did not improve the model** out of sample (0.659 vs 0.655; worse calibration). It is not used in the daily model (D13).
 5. **The turn trade is not model alpha** (see above): the median under-prices turns in the drained regime.
 6. **An absurd year-end tail:** the first run's 95th percentile for the Dec 31 99th-percentile print was +379bp, learned from Dec 2018, before the SRF. Fix: tails estimated on the SRF era (D15). Now +66bp.
-7. **Data source failures:** Fiscal Data auctions stop at 2026-10-22, so the gap was topped up from TreasuryDirect (the two agree on all 179 overlapping auctions). The FRED key in `.env` was malformed at first; it was fixed by the user, and there is a keyless CSV fallback.
+7. **Data source failures:** Fiscal Data auctions stop at 2026-10-22, so the gap was topped up from TreasuryDirect (the two agree on all 179 overlapping auctions). FRED has a keyless CSV fallback in case the API fails.
 
 ## Limitations
 See the README. The key ones: policy rates are held constant; the RMP pace comes from news reports; the live tail specification is not separately backtested; there are few year-ends to learn from; the demand curve is an in-sample fit on public weekly data; GDP and bank assets are latest-vintage data.
 
 ## Not done
-A clean-clone rerun. Stretch goals were dropped: OFR data, rich/cheap against market prices, Q1 2027 notes. LEARNING.md and a skeptical review (REVIEW.md) were added afterwards.
+A clean-clone rerun, OFR data, rich/cheap against market prices, and Q1 2027 notes.

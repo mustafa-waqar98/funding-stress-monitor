@@ -8,7 +8,7 @@ Forecasting repo funding stress and the SOFR distribution from the liquidity cal
 - **A pre-registered call.** The year-end 2026 forecast is frozen with a SHA-256 checksum (`forecasts/`). `score_call.py` grades it on 5 Jan 2027.
 - **An honest negative result.** A "lend term GC across the turn" trade backtest shows that the model adds no alpha at fair value. The edge comes from the spread demanded, and a no-model rule does almost as well (`RESULTS.md`).
 
-**Read first:** [`DESK_NOTE.md`](DESK_NOTE.md) (the year-end call, one page) → [`RESULTS.md`](RESULTS.md) (what worked and what failed) → [`DECISIONS.md`](DECISIONS.md) (every judgment call) → [`REVIEW.md`](REVIEW.md) (a skeptical review of this repo).
+**Read first:** [`DESK_NOTE.md`](DESK_NOTE.md) (the year-end call, one page) → [`RESULTS.md`](RESULTS.md) (what worked and what failed) → [`DECISIONS.md`](DECISIONS.md) (every judgment call).
 
 ![Dashboard](outputs/dashboard_screenshot.png)
 
@@ -68,9 +68,7 @@ src/turns/         act360.py (SR1/SR3/OIS math), premia.py (turn history by regi
 src/viz/           dashboard.py
 forecasts/         frozen year-end forecast + SHA-256 checksum (scored by score_call.py)
 DESK_NOTE.md       year-end note for the desk      RESULTS.md    findings, failures, limitations
-DECISIONS.md       every judgment call and why     REVIEW.md     skeptical review of this repo
-LEARNING.md        the plumbing and each module explained, with self-test questions
-PROGRESS.md        status and how to resume
+DECISIONS.md       every judgment call and why
 ```
 
 ## Limitations
@@ -81,6 +79,10 @@ PROGRESS.md        status and how to resume
 - **The reserve demand curve is an in-sample fit on weekly public data.** The steep point depends on a chosen threshold (−1bp per pp). It disagrees in level with the NY Fed estimate, which uses confidential daily data.
 - **The TGA projection is approximate.** It assumes Treasury keeps its cash roughly flat through bill sizing, and it ignores cash-management bills it cannot see and buybacks. Its edge over no-change is modest.
 - **Data vintages.** H.8 bank assets and GDP are latest-vintage, not real-time vintages. The SOFR-day definition uses final published values.
+
+## Use of AI
+
+This project was built with Claude, an AI assistant, which helped write the code and the documents. The commits list it as co-author.
 
 ## Licence
 

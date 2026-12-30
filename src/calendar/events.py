@@ -3,7 +3,7 @@
 Everything here is known years in advance, which is the edge: a forecast can use
 the calendar of the target date without any look-ahead.
 
-Plumbing behind each flag (more in LEARNING.md):
+Plumbing behind each flag:
 - Month-end, quarter-end, year-end: dealers (especially foreign banks that report
   balance sheets on quarter-end snapshots) shrink repo intermediation on those
   dates, and Treasury coupon settlements land on the last day of the month.

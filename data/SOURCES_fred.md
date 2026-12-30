@@ -4,7 +4,7 @@ Code: `src/data/fred.py`. Raw caches: `data/raw/fred_{SERIES_ID}.csv` (date, val
 
 Access: FRED API `series/observations` (`file_type=json`, default realtime settings, so the **latest vintage**). If there is no valid key or the API fails, the code falls back to the keyless `fredgraph.csv?id=SERIES` file. Both paths were tested and give the same values for WRESBAL. Error messages have the key removed.
 
-Note on the key: the `FRED_API_KEY` environment variable in this shell holds a malformed value (not 32 lower-case alphanumeric characters). `config.fred_api_key()` reads that variable first. `fred._api_key()` checks the format, and if it is wrong, reads the key from `.env` instead.
+Note on the key: `config.fred_api_key()` reads the `FRED_API_KEY` environment variable first. `fred._api_key()` checks the format (32 lower-case alphanumeric characters), and if it is wrong, reads the key from `.env` instead.
 
 ## Series
 

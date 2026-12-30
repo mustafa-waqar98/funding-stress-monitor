@@ -148,9 +148,8 @@ def _looks_like_fred_key(key):
 def _api_key():
     """Return a usable FRED key, or None.
 
-    config.fred_api_key() prefers the FRED_API_KEY environment variable. On this
-    machine that variable has held a malformed value while .env held a good key,
-    so if the first answer is malformed we look at .env on its own.
+    config.fred_api_key() prefers the FRED_API_KEY environment variable.
+    If that value is malformed we look at .env on its own.
     """
     key = fred_api_key()
     if _looks_like_fred_key(key):
