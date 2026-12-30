@@ -4,7 +4,7 @@ Each entry: the decision, then the reason. Newest at the bottom.
 
 ## Setup
 
-**D1. FRED access.** At start `.env` held a 14-character value that FRED rejected (keys are 32 lowercase alphanumerics). The user then replaced it with a bare 32-character key (no `FRED_API_KEY=` prefix). `src/config.fred_api_key()` accepts either form. If the API fails, the code falls back to FRED's keyless CSV download (`fredgraph.csv`). Reason: the work should not depend on one access path.
+**D1. FRED access.** The FRED key goes in `.env`, either as `FRED_API_KEY=...` or as the bare key. `src/config.fred_api_key()` accepts either form. If the API fails, the code falls back to FRED's keyless CSV download (`fredgraph.csv`). Reason: the work should not depend on one access path.
 
 **D2. Package layout.** `src/` is the package, with one subpackage per module (`src.data`, `src.calendar`, ...), run from the repo root. Reason: the brief names these modules. `src/calendar` does not shadow the standard library `calendar` because `src/` itself is never put on `sys.path`.
 
@@ -25,10 +25,6 @@ Each entry: the decision, then the reason. Newest at the bottom.
 **D7. Business days.** History uses the days SOFR was actually published. Future days are weekdays minus US federal holidays and Good Friday (SIFMA usually recommends a full close). A test checks this rule against the 2018-2026 SOFR publication dates.
 
 **D8. Units.** Spreads are in basis points. Balances are in $bn. Rates are in percent. Day count is ACT/360 for SOFR, EFFR and repo.
-
-## Scope change (user, 2026-12-15 19:17)
-
-**D9. Reduced scope.** Usage is tight: medium effort, at most 2 subagents, no stretch goals. Priority: v1 committed, dashboard, DESK_NOTE (year-end call), Substack draft, README; then LEARNING, RESULTS, RESUME if budget allows.
 
 ## Modelling
 
